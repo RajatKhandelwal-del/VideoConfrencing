@@ -1,0 +1,21 @@
+body{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: url(bgImg.jpg);
+    background-size: cover;
+    font-family: 'Poppins', sans-serif;
+}
+
+.Signup{
+    text-decoration: none !important;
+    color: rgb(223, 223, 6) !important;
+}
+
+.Signin{
+    background-color: #D97500 !important;
+}
+
+.Email{
+    color: white;
+}

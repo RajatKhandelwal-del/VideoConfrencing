@@ -6,6 +6,14 @@ let timeOnline={};
 
 export const connectToSocket = (server)=>{
 
+    const io=new Server(server,{
+        cors:{
+            origin:"*",
+            methods:["GET","POST"],
+            allowedHeaders:["*"],
+            credentials:true
+        }
+    });
     io.on("connection",(socket)=>{
         socket.on("join-call",(path)=>{
             if(connections[path]==undefined){  //connections is a dictionary in which we are going to store the address of the room and the users joined to that room.
@@ -14,24 +22,55 @@ export const connectToSocket = (server)=>{
             connections[path].push(socket.id)
             timeOnline[socket.id]=new Date()
             for(let a=0; a<connections[path].length; a++){
-                io.to(connections[path][a]).emit("user-joined",socket.id,connections[path])
+                io.to(connections[path][a]).emit("user-joined",socket.id,connections[path]) //will send message to every user that another user joined
             }
             if(messages[path]!=undefined){
                 for(let a=0; a<messages[path].length; ++a){
-                    io.to(socket.id).emit("chat-message",messages[path][a]['data'],messages[path][a]['sender'],messages[path][a]['socket-id-sender'])
+                    io.to(socket.id).emit("chat-message",messages[path][a]['data'],messages[path][a]['sender'],messages[path][a]['socket-id-sender']) //will send prev messages to the new user
                 }
             }
         })
         socket.on("signal",(toId,message)=>{
-            io.to(toId).emit("signal",socket.id,message)
+            io.to(toId).emit("signal",socket.id,message) //establishes connection between client and sender
         })
         socket.on("chat-message",(data,sender)=>{
-            
+            const [matchingRoom, found]=Object.entries(connections) //object.entries() converts object into array of key value pair
+            .reduce(([room,isFound],[roomKey,roomValue])=>{ // first [] is accumaltor and second is currVal so accum gets searched for currval 
+                if(!isFound && roomValue.includes(socket.id)){ //now we are searching if the room includes the socketid which we are searching
+                    return [roomKey,true]
+                }
+                return [room,isFound] // we get the matching room and the found status
+            },['',false]) //here initial value to the accumaltor
+        if(found===true){
+            if(messages[matchingRoom]===undefined){
+                messages[matchingRoom]=[]
+            }
+            messages[matchingRoom].push({'sender':sender, 'data':data, 'socket-id-sender':socket.id})
+            console.log('messages',key ,':', sender,data)
+            connections[matchingRoom].array.forEach(element => {
+                io.to(element).emit("chat-message",data,sender,socket.id)
+            }); //This sends message to everyone in the room
+        }
         })
         socket.on("disconnect",()=>{
-            
+            var diffTime=Math.abs(timeOnline[socket.id]-new Date())
+            var key
+            for(const[k,v] of JSON.parse(JSON.stringify(Object.entries(connections)))){
+                for(let a=0; a<v.length; ++a){
+                    if(v[a]===socket.id){
+                        key=k
+                        for(let a=0; a<connections[key].length; ++a){
+                            io.to(connections[key][a]).emit('user-left',socket.id)
+                        }
+                        var index=connections[key].indexOf(socket.id)
+                        connections[key].splice(index,1)
+                        if(connections[key].length==0){
+                            delete connections[key]
+                        }
+                    }
+                }
+            }
         })
     });
-    const io=new Server(server);
-    return io;
+return io;
 }
