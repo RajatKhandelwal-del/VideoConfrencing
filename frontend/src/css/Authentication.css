@@ -2,7 +2,7 @@ body{
     display: flex;
     align-items: center;
     justify-content: center;
-    background-image: url(bgImg.jpg);
+    background-image: url(/bgImg.jpg);
     background-size: cover;
     font-family: 'Poppins', sans-serif;
 }
@@ -14,8 +14,4 @@ body{
 
 .Signin{
     background-color: #D97500 !important;
-}
-
-.Email{
-    color: white;
 }

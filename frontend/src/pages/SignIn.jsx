@@ -6,12 +6,14 @@ import Divider from '@mui/material/Divider';
 import FormLabel from '@mui/material/FormLabel';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
-import Link from '@mui/material/Link';
+// import Link from '@mui/material/Link';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { styled } from '@mui/material/styles';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import "../css/Authentication.css"
+import { Link } from 'react-router-dom';
+import { AuthContext } from '../contexts/AuthContext';
 
 
 const Card = styled(MuiCard)(({ theme }) => ({
@@ -33,15 +35,26 @@ const Card = styled(MuiCard)(({ theme }) => ({
   },
 }));
 
-export default function Authentication() {
+export default function SignIn() {
   const [error, setError]=useState()
   const [messages, setMessages]=useState()
   const [formState, setFormState]=useState()
   const [open, setOpen] = useState(false);
-  const [username, setUsername]=useState();
-  const [password, setPassword]=useState();
-  const [name, setName]=useState()
+  const [username, setUsername]=useState("");
+  const [password, setPassword]=useState("");
+  const [name, setName]=useState("")
 
+  const {handleRegister, handleLogin}=useContext(AuthContext)
+
+  const handleAuthLogin=async(e)=>{
+      try {
+        e.preventDefault()
+        let result = await handleLogin(username,password);
+      } catch (error) {
+        console.log("Login response:", error.response?.data);
+        setError(error.response?.data?.message || "Login failed");
+      }
+    }
   return (
     <Card variant="outlined">
       <Box sx={{ display: { xs: 'flex', md: 'none' } }}>
@@ -52,33 +65,44 @@ export default function Authentication() {
         variant="h4"
         sx={{ width: '100%', fontSize: 'clamp(2rem, 10vw, 2.15rem)', }}
       >
-        Sign in
+        Sign In
       </Typography>
       <Box
         component="form"
         noValidate
-        sx={{ display: 'flex', flexDirection: 'column', width: '100%', gap: 2 }}
+        sx={{ display: 'flex', flexDirection: 'column', width: '100%', gap: 2, }}
       >
-        <FormControl className='Email'>
-          <FormLabel htmlFor="email">Email</FormLabel>
+        <FormControl>
+          <FormLabel htmlFor="username" sx={{color:"white"}}>Username</FormLabel>
           <TextField
-            id="email"
-            type="email"
-            name="email"
-            placeholder="your@email.com"
-            autoComplete="email"
+            sx={{
+                "& .MuiInputBase-input": {
+                color: "white",
+              },
+            }}
+            id="username"
+            type="text"
+            name="username"
+            placeholder="Username"
             autoFocus
             required
             fullWidth
             variant="outlined"
+            value={username}
+            onChange={(e)=>{setUsername(e.target.value)}}
           />
         </FormControl>
         <FormControl>
           <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-            <FormLabel htmlFor="password">Password</FormLabel>
+            <FormLabel htmlFor="password" sx={{color:"white"}}>Password</FormLabel>
           </Box>
           <TextField
             name="password"
+            sx={{
+                "& .MuiInputBase-input": {
+                color: "white",
+              },
+            }}
             placeholder="••••••"
             type="password"
             id="password"
@@ -87,15 +111,18 @@ export default function Authentication() {
             required
             fullWidth
             variant="outlined"
+            value={password}
+            onChange={(e)=>{setPassword(e.target.value)}}
           />
         </FormControl>
-        <Button type="submit" className='Signin' fullWidth variant="contained">
+        <p style={{color:"red"}}>{error}</p>
+        <Button type="submit" className='Signin' fullWidth variant="contained" onClick={handleAuthLogin}>
           Sign in
         </Button>
         <Typography sx={{ textAlign: 'center' }}>
           Don&apos;t have an account?{' '}
           <span>
-            <Link className='Signup'>
+            <Link to={"/auth/signup"} className='Signup'>
               Signup
             </Link>
           </span>

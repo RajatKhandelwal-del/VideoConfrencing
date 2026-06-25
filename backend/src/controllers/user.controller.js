@@ -13,11 +13,17 @@ const login=async(req,res)=>{
         if(!user){
             return res.status(httpStatus.NOT_FOUND).json({message:"User not found"})
         }
-        if(bcrypt.compare(password,user.password)){
+        const isPasswordCorrect = await bcrypt.compare(
+            password,       // plain password typed during login
+            user.password   // hashed password stored in MongoDB
+        );
+        if(isPasswordCorrect){
             let token=crypto.randomBytes(20).toString("hex")
             user.token=token;
             await user.save();
             return res.status(httpStatus.OK).json({token:token})
+        }else{
+            res.status(httpStatus.UNAUTHORIZED).json({message :"Invalid username or password"})
         }
     }
     catch(e){

@@ -23,7 +23,7 @@ export default function LandingPage(){
                         <Link className="HomeBtn" to={"/home"}>Get Started</Link>
                     </div>
                 </div>
-                <div className="demoImg"><img src="/Videocalldemo.jpeg" alt="" /></div>
+                <div className="demoImg"><img src="/video-chatting.jpg" alt="" /></div>
             </div>
         </div>
     )
